@@ -10,6 +10,7 @@ import org.jline.reader.*;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
+import java.io.IOError;
 import java.io.IOException;
 import java.util.List;
 
@@ -20,19 +21,23 @@ public class MinestomTerminal {
 	static volatile LineReader reader;
 	private static volatile boolean running = false;
 
-	public static void start() {
+	public static synchronized void start() {
+		running = true;
 		final Thread thread = new Thread(null, () -> {
 			try {
 				terminal = TerminalBuilder.terminal();
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
+			if (!running || !MinecraftServer.isStarted()) {
+				stop();
+				return;
+			}
 			reader = LineReaderBuilder.builder()
 							 .completer(new MinestomCompleter())
 							 .terminal(terminal)
 							 .build();
-			running = true;
-			while (running) {
+			while (running && MinecraftServer.isStarted()) {
 				String command;
 				try {
 					command = reader.readLine(PROMPT);
@@ -48,6 +53,9 @@ public class MinestomTerminal {
 					return;
 				} catch (EndOfFileException e) {
 					return;
+				} catch (IOError e) {
+					if (!running || !MinecraftServer.isStarted()) return;
+					throw e;
 				}
 			}
 		}, "Jline");
@@ -56,15 +64,17 @@ public class MinestomTerminal {
 	}
 
 	@ApiStatus.Internal
-	public static void stop() {
+	public static synchronized void stop() {
 		running = false;
-		if (terminal != null) {
+		Terminal active = terminal;
+		terminal = null;
+		reader = null;
+		if (active != null) {
 			try {
-				terminal.close();
+				active.close();
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
-			reader = null;
 		}
 	}
 
