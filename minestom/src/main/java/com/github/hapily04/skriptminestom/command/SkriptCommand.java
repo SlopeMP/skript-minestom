@@ -27,7 +27,6 @@ public class SkriptCommand extends Command {
 		addSubcommand(new DisableCommand());
 		addSubcommand(new EnableCommand());
 		addSubcommand(new InfoCommand());
-		if (SkriptMinestom.isIsServerJar()) addSubcommand(new UpdateCommand());
 		addSubcommand(new HelpCommand());
 	}
 

@@ -147,7 +147,7 @@ public class DialogWrapper {
 	private HolderSet<Dialog> toHolderSet() {
 		List<Dialog> dialogs = new ArrayList<>(children.size());
 		for (DialogWrapper child : children) dialogs.add(child.toMinestom());
-		return new HolderSet.Direct<>(dialogs);
+		return HolderSet.direct(dialogs);
 	}
 
 	private List<DialogActionButton> toButtons(List<ButtonWrapper> wrappers) {

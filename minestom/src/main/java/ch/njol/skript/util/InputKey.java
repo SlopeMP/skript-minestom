@@ -54,13 +54,13 @@ public enum InputKey {
 	}
 
 	public static Set<InputKey> fromInput(PlayerInputEvent inputEvent) {
-		boolean forward = inputEvent.wasPressingForwardKey();
-		boolean backward = inputEvent.wasPressingBackwardKey();
-		boolean left = inputEvent.wasPressingLeftKey();
-		boolean right = inputEvent.wasPressingRightKey();
-		boolean jump = inputEvent.wasPressingJumpKey();
-		boolean shift = inputEvent.wasPressingShiftKey();
-		boolean sprint = inputEvent.wasPressingSprintKey();
+		boolean forward = (inputEvent.isHoldingForwardKey() && !inputEvent.hasPressedForwardKey()) || inputEvent.hasReleasedForwardKey();
+		boolean backward = (inputEvent.isHoldingBackwardKey() && !inputEvent.hasPressedBackwardKey()) || inputEvent.hasReleasedBackwardKey();
+		boolean left = (inputEvent.isHoldingLeftKey() && !inputEvent.hasPressedLeftKey()) || inputEvent.hasReleasedLeftKey();
+		boolean right = (inputEvent.isHoldingRightKey() && !inputEvent.hasPressedRightKey()) || inputEvent.hasReleasedRightKey();
+		boolean jump = (inputEvent.isHoldingJumpKey() && !inputEvent.hasPressedJumpKey()) || inputEvent.hasReleasedJumpKey();
+		boolean shift = (inputEvent.isHoldingShiftKey() && !inputEvent.hasPressedShiftKey()) || inputEvent.hasReleasedShiftKey();
+		boolean sprint = (inputEvent.isHoldingSprintKey() && !inputEvent.hasPressedSprintKey()) || inputEvent.hasReleasedSprintKey();
 		PlayerInputs playerInputs = new PlayerInputs();
 		playerInputs.refresh(forward, backward, left, right, jump, shift, sprint);
 		return fromInput(playerInputs);

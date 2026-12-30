@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-public class LuckPermsPlayer extends Player {
+public class LuckPermsPlayer extends ac.grim.grimac.minestom.GrimPlayer {
 
     private final @Nullable LuckPerms luckPerms;
     private @Nullable PlayerAdapter<Player> playerAdapter;
