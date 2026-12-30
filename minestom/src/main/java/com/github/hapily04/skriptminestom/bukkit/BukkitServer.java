@@ -1,6 +1,5 @@
 package com.github.hapily04.skriptminestom.bukkit;
 
-import net.minestom.server.Auth;
 import net.minestom.server.Git;
 import net.minestom.server.MinecraftServer;
 import org.bukkit.Server;
@@ -17,6 +16,10 @@ public class BukkitServer implements Server {
 
 	private static final ConsoleCommandSenderImpl CONSOLE_SENDER = new ConsoleCommandSenderImpl();
 
+    private boolean onlineMode;
+
+    public void setOnlineMode(boolean onlineMode) { this.onlineMode = onlineMode; }
+
 	private File serverDirectory;
 	private boolean usedServerDirectory = false;
 
@@ -32,7 +35,7 @@ public class BukkitServer implements Server {
 
 	@Override
 	public boolean getOnlineMode() {
-		return MinecraftServer.process().auth().getClass().equals(Auth.Online.class);
+		return onlineMode;
 	}
 
 	@Override

@@ -14,7 +14,6 @@ import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
 import ch.njol.util.coll.CollectionUtils;
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.entity.Player;
 import net.minestom.server.event.server.ServerListPingEvent;
 import net.minestom.server.network.player.PlayerConnection;
 import net.minestom.server.ping.Status;
@@ -23,62 +22,42 @@ import org.jspecify.annotations.Nullable;
 
 
 @Name("Protocol Version")
-@Description("A player's protocol version, or the protocol version in a server list ping event.")
-@Examples("broadcast \"Version: %protocol version of player%\"")
+@Description("The client or server version during a server list ping.")
+@Examples("broadcast \"Version: %motd protocol version%\"")
 public class ExprProtocolVersion extends SimpleExpression<Object> {
 
 	static {
 		Skript.registerExpression(ExprProtocolVersion.class, Object.class, ExpressionType.PROPERTY,
-			"%players%'[s] [protocol] version",
-			"[protocol] version of %players%",
 			"motd [(player:player's)] [:protocol] version");
 	}
 
-	@Nullable
-	private Expression<Player> players;
-
-	private boolean motd;
 	private boolean player;
 	private boolean protocol;
 
 	@SuppressWarnings("unchecked")
 	@Override
 	public boolean init(Expression<?>[] expressions, int matchedPattern, Kleenean isDelayed, SkriptParser.ParseResult parseResult) {
-		motd = matchedPattern == 2;
 		player = parseResult.hasTag("player");
 		protocol = parseResult.hasTag("protocol");
 
-		if (motd) return verifyMOTDEvent(getParser(), "protocol version");
-
-		players = (Expression<Player>) expressions[0];
-		return true;
+		return verifyMOTDEvent(getParser(), "protocol version");
 	}
 
 	@Override
 	protected @Nullable Object[] get(Event event) {
-		if (motd) {
-			ServerListPingEvent e = ((ServerListPingWrapper) event).getEvent();
-			Status.VersionInfo versionInfo = e.getStatus().versionInfo();
-			if (player) {
-				PlayerConnection connection = e.getConnection();
-				// 80 as that was the highest non-modern server list ping protocol version
-				return new Integer[]{connection == null ? 80 : connection.getProtocolVersion()};
-			}
-			if (protocol) return new Integer[]{versionInfo.protocolVersion()};
-			return new String[]{versionInfo.name()};
-		}
-		assert this.players != null;
-		Player[] players = this.players.getArray(event);
-		Integer[] versions = new Integer[players.length];
-		for (int i = 0; i < players.length; i++) {
-			versions[i] = players[i].getPlayerConnection().getProtocolVersion();
-		}
-		return versions;
+        ServerListPingEvent ping = ((ServerListPingWrapper) event).getEvent();
+        if (player) {
+            PlayerConnection connection = ping.getConnection();
+            if (connection == null) return null;
+            return protocol ? new Integer[]{connection.clientProtocol()} : new String[]{connection.clientVersion()};
+        }
+        var info = ping.getStatus().versionInfo();
+        return protocol ? new Integer[]{info.protocolVersion()} : new String[]{info.name()};
 	}
 
 	@Override
 	public @org.eclipse.jdt.annotation.Nullable Class<?>[] acceptChange(Changer.ChangeMode mode) {
-		if (motd && !player && (mode == Changer.ChangeMode.SET || mode == Changer.ChangeMode.RESET)) return CollectionUtils.array(getExpectedType());
+		if (!player && (mode == Changer.ChangeMode.SET || mode == Changer.ChangeMode.RESET)) return CollectionUtils.array(getExpectedType());
 		return null;
 	}
 
@@ -95,7 +74,7 @@ public class ExprProtocolVersion extends SimpleExpression<Object> {
 			else versionName = MinecraftServer.VERSION_NAME;
 		} else {
 			if (o == null) return;
-			if (protocol) protocolVersion = (Integer) o;
+			if (protocol) protocolVersion = ((Number) o).intValue();
 			else versionName = (String) o;
 		}
 		Status newStatus = Status.builder(oldStatus)
@@ -106,9 +85,7 @@ public class ExprProtocolVersion extends SimpleExpression<Object> {
 
 	@Override
 	public boolean isSingle() {
-		if (motd) return true;
-		assert players != null;
-		return (players.isSingle());
+		return true;
 	}
 
 	@Override
@@ -118,22 +95,11 @@ public class ExprProtocolVersion extends SimpleExpression<Object> {
 
 	@Override
 	public String toString(@org.eclipse.jdt.annotation.Nullable Event event, boolean debug) {
-		StringBuilder builder = new StringBuilder();
-		if (motd) {
-			builder.append("motd ");
-			if (player) builder.append("player's ");
-		} else {
-			assert players != null;
-			builder.append(players.toString(event, debug));
-			builder.append("'s ");
-		}
-		if (protocol) builder.append("protocol ");
-		builder.append("version");
-		return builder.toString();
+        return "motd " + (player ? "player's " : "") + (protocol ? "protocol " : "") + "version";
 	}
 
 	private Class<?> getExpectedType() {
-		if (protocol || !motd || player) return Integer.class;
+		if (protocol) return Integer.class;
 		return String.class;
 	}
 
