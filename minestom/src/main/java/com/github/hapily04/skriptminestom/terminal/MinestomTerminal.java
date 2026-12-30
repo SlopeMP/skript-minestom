@@ -36,6 +36,10 @@ public class MinestomTerminal {
 				String command;
 				try {
 					command = reader.readLine(PROMPT);
+					if (command == null) continue;
+					command = command.trim();
+					if (command.startsWith("/")) command = command.substring(1).trim();
+					if (command.isEmpty()) continue;
 					var commandManager = MinecraftServer.getCommandManager();
 					commandManager.execute(commandManager.getConsoleSender(), command);
 				} catch (UserInterruptException e) {

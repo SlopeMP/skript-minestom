@@ -3,7 +3,7 @@ sourceSets.main.resources.srcDir 'minestom/src/main/resources'
 dependencies {
     api project(':skript')
     api project(':grim-minestom')
+    api project(':luckperms')
     implementation('dev.hollowcube:polar:1.16.1') { exclude group: 'net.minestom' }
-    api 'net.luckperms:api:5.5'
     implementation 'org.jline:jline:3.28.0'
 }
