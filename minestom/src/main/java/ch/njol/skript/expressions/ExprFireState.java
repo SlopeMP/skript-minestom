@@ -23,7 +23,7 @@ public class ExprFireState extends SimplePropertyExpression<Entity, Boolean> {
 
 	@Override
 	public @Nullable Boolean convert(Entity from) {
-		return from.isGlowing();
+		return from.getEntityMeta().isOnFire();
 	}
 
 	@Override

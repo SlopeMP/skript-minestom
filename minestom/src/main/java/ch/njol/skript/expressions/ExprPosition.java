@@ -27,7 +27,7 @@ import org.eclipse.jdt.annotation.Nullable;
 @Since("2.0")
 public class ExprPosition extends WrapperExpression<Point> {
 	static {
-		Skript.registerExpression(ExprPosition.class, Point.class, ExpressionType.COMBINED, "[the] position %directions% [%point%]");
+		Skript.registerExpression(ExprPosition.class, Point.class, ExpressionType.COMBINED, "[the] (position|location) %directions% [%point%]");
 	}
 
 	@SuppressWarnings({"unchecked", "null"})

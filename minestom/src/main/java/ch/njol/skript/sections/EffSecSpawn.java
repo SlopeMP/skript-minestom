@@ -39,7 +39,7 @@ public class EffSecSpawn extends EffSecEntitySpawn {
 
 	static {
 		Skript.registerSection(EffSecSpawn.class,
-			"(summon|spawn) [:non ticking] [:navigable|:living] %entitytypes% [%directions% %points%] [in [(world|instance)[s]] %instances%] [:sync]",
+			"(summon|spawn) [a[n]] [:non ticking] [:navigable|:living] %entitytypes% [%directions% %points%] [in [(world|instance)[s]] %instances%] [:sync]",
 			"(summon|spawn) %integer% [of] [:non ticking] [:navigable|:living] %entitytypes% [%directions% %points%] [in [(world|instance)[s]] %instances%] [:sync]");
 	}
 
@@ -62,11 +62,8 @@ public class EffSecSpawn extends EffSecEntitySpawn {
 		instances = (Expression<Instance>) expressions[3+matchedPattern];
 		nonTicking = parseResult.hasTag("non ticking");
 		sync = parseResult.hasTag("sync");
-		List<String> tags = parseResult.tags;
-		if (!tags.isEmpty()) {
-			int typeIndex = nonTicking ? 1 : 0;
-			if (tags.size() > 1) type = tags.get(typeIndex);
-		}
+		if (parseResult.hasTag("navigable")) type = "navigable";
+		else if (parseResult.hasTag("living")) type = "living";
 		return loadSpawnSections(sectionNode);
 	}
 

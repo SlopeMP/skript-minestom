@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 public class ExprInstance extends SimplePropertyExpression<Entity, Instance> {
 
 	static {
-		register(ExprInstance.class, Instance.class, "instance", "entities");
+		register(ExprInstance.class, Instance.class, "(instance|world)", "entities");
 	}
 
 	@Override

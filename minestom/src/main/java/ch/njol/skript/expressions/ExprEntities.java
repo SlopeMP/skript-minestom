@@ -29,8 +29,8 @@ public class ExprEntities extends SimpleExpression<Entity> {
 
 	static {
 		Skript.registerExpression(ExprEntities.class, Entity.class, ExpressionType.PATTERN_MATCHES_EVERYTHING,
-			"all entities [of type[s] %-entitytypes%] [in radius %-number% of %-points%] [(in|of|from) [instance[s]] %-instances%]",
-			"all %entitytypes% [in radius %-number% of %-points%] [(in|of|from) [instance[s]] %-instances%]");
+			"all entities [of type[s] %-entitytypes%] [in radius %-number% (of|around) %-points%] [(in|of|from) [(world|instance)[s]] %-instances%]",
+			"all %entitytypes% [in radius %-number% (of|around) %-points%] [(in|of|from) [(world|instance)[s]] %-instances%]");
 	}
 
 	@org.eclipse.jdt.annotation.Nullable

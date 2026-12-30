@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 public class ExprSwimming extends SimplePropertyExpression<Entity, Boolean> {
 
 	static {
-		register(ExprSwimming.class, Boolean.class, "swim[ing] [state]", "entities");
+		register(ExprSwimming.class, Boolean.class, "(swim|swimming) [state]", "entities");
 	}
 
 	@Override

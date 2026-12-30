@@ -14,7 +14,9 @@ public class EvtToggleElytraFlight extends SkriptEvent {
 
 	static {
 		Class<? extends Event>[] eventTypes = CollectionUtils.array(PlayerStartFlyingWithElytraWrapper.class, PlayerStopFlyingWithElytraWrapper.class);
-		Skript.registerEvent("Toggle Elytra Flight", EvtToggleElytraFlight.class, eventTypes, "[player] elytra fl(ight|ying) toggle [1:on|2:off]")
+		Skript.registerEvent("Toggle Elytra Flight", EvtToggleElytraFlight.class, eventTypes,
+				"[player] (elytra fl(ight|ying)|glid(e|ing)) toggle [1:on|2:off]",
+				"[player] (1:start|2:stop) (elytra fl(ight|ying)|glid(e|ing))")
 			.description("Called when a player toggles their elytra flight state.")
 			.examples("on elytra flight toggle:");
 	}

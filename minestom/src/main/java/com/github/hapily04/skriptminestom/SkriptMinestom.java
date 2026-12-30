@@ -4,10 +4,12 @@ import ch.njol.skript.Skript;
 import ch.njol.skript.SkriptAddon;
 import ch.njol.skript.SkriptConfig;
 import ch.njol.skript.events.EffectCommandEvent;
+import ch.njol.skript.events.PlayerMoveDerivedEvents;
 import ch.njol.skript.events.UnknownCommandEvent;
 import ch.njol.skript.events.minestom.CustomConnectEvent;
 import ch.njol.skript.events.wrapper.EventWrapper;
 import ch.njol.skript.events.wrapper.marker.MarkerRegistration;
+import ch.njol.skript.events.wrapper.marker.PreInstanceEventMarker;
 import ch.njol.skript.lang.Effect;
 import ch.njol.skript.lang.SkriptEventInfo;
 import ch.njol.skript.lang.TriggerItem;
@@ -105,7 +107,10 @@ public class SkriptMinestom {
 				}
 				if (constructor == null) continue;
 				var wrapper = constructor;
-				skriptEventNode.addListener(eventType.asSubclass(net.minestom.server.event.Event.class), event -> {
+				EventNode<net.minestom.server.event.Event> targetNode = PreInstanceEventMarker.class.isAssignableFrom(bukkitEventClazz)
+					? node
+					: skriptEventNode;
+				targetNode.addListener(eventType.asSubclass(net.minestom.server.event.Event.class), event -> {
 					try {
                         pluginManager.callEvent(wrapper.newInstance(event));
                     } catch (ReflectiveOperationException error) {
@@ -115,6 +120,7 @@ public class SkriptMinestom {
 			}
 		}
 		DialogCallbacks.listen(skriptEventNode);
+		PlayerMoveDerivedEvents.listen(skriptEventNode);
 	}
 
 	public static void initEffectCommands(EventNode<net.minestom.server.event.Event> node) {

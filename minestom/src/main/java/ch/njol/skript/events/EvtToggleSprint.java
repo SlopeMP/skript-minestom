@@ -14,7 +14,9 @@ public class EvtToggleSprint extends SkriptEvent {
 
 	static {
 		Class<? extends Event>[] eventTypes = CollectionUtils.array(PlayerStartSprintingWrapper.class, PlayerStopSprintingWrapper.class);
-		Skript.registerEvent("Toggle Sprint", EvtToggleSprint.class, eventTypes, "[player] sprint toggle [1:on|2:off]")
+		Skript.registerEvent("Toggle Sprint", EvtToggleSprint.class, eventTypes,
+				"[player] sprint[ing] toggle [1:on|2:off]",
+				"[player] (1:start|2:stop) sprint[ing]")
 			.description("Called when a player toggles their sprint state.")
 			.examples("on sprint toggle:");
 	}

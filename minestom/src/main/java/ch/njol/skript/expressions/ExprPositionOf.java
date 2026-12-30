@@ -27,7 +27,7 @@ import org.eclipse.jdt.annotation.Nullable;
 public class ExprPositionOf extends PropertyExpression<Point, Point> {
 
 	static {
-		register(ExprPositionOf.class, Point.class, "[:block] position", "points");
+		register(ExprPositionOf.class, Point.class, "[:block] (position|location)", "points");
 	}
 
 	private boolean block;

@@ -67,6 +67,25 @@ public class MinestomFunctions {
 				return new Pos[]{new Pos(x.doubleValue(), y.doubleValue(), z.doubleValue(), yaw.floatValue(), pitch.floatValue())};
 			}
 		}).description("Creates a position with the given x, y, z, yaw and pitch.").examples("set {_pos} to position(0, 64, 0, 90, 0)");
+		Functions.registerFunction(new SimpleJavaFunction<>("location", new Parameter[]{
+			xParam,
+			yParam,
+			zParam,
+			new Parameter<>("yaw", DefaultClasses.NUMBER, true, new SimpleLiteral<Number>(0, true)),
+			new Parameter<>("pitch", DefaultClasses.NUMBER, true, new SimpleLiteral<Number>(0, true))
+		}, Classes.getExactClassInfo(Pos.class), true) {
+			@SuppressWarnings("NullableProblems")
+			@Override
+			public @Nullable Pos @NotNull [] executeSimple(Object[][] params) {
+				if (parametersNull(params, 2)) return new Pos[0];
+				Number x = (Number) params[0][0];
+				Number y = (Number) params[1][0];
+				Number z = (Number) params[2][0];
+				Number yaw = (Number) params[3][0];
+				Number pitch = (Number) params[4][0];
+				return new Pos[]{new Pos(x.doubleValue(), y.doubleValue(), z.doubleValue(), yaw.floatValue(), pitch.floatValue())};
+			}
+		}).description("Creates a position/location with the given x, y, z, yaw and pitch.").examples("set {_loc} to location(0, 64, 0)");
 		Functions.registerFunction(new SimpleJavaFunction<>("vector", new Parameter[]{
 			xParam,
 			yParam,

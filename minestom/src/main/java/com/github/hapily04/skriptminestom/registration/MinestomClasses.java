@@ -267,7 +267,7 @@ public class MinestomClasses {
 			.examples("set chestplate of player to iron chestplate")
 			.defaultExpression(new EventValueExpression<>(EquipmentHandler.class)));
 		Classes.registerClass(new ClassInfo<>(Pos.class, "position")
-			.user("positions?")
+			.user("(position|location)s?")
 			.name("Position")
 			.description("A location with an x, y, z, yaw, and pitch. An instance is not attached to this type.")
 			.examples("set {_pos} to position(0, 64, 0)")
@@ -459,7 +459,7 @@ public class MinestomClasses {
 				}
 			}));
 		Classes.registerClass(new ClassInfo<>(Instance.class, "instance")
-			.user("instances?")
+			.user("(instance|world)s?")
 			.name("Instance")
 			.description("A world consisting of blocks and entities.")
 			.examples("teleport player to {_instance}")
@@ -689,42 +689,36 @@ public class MinestomClasses {
 			.user("game ?modes?")
 			.name("Game Mode")
 			.description("Represents a Minecraft game mode. Possible values: survival, creative, adventure, spectator.")
-			.examples("set player's game mode to creative")
-			.defaultExpression(new EventValueExpression<>(GameMode.class)));
+			.examples("set player's game mode to creative"));
 		Classes.registerClass(new EnumClassInfo<>(PlayerHand.class, "playerhand")
 			.user("player ?hands?")
 			.name("Player Hand")
 			.description("Represents a player's hand. Possible values: main, off.")
 			.examples("""
 				on item use:
-					broadcast "%event-hand%\"""")
-			.defaultExpression(new EventValueExpression<>(PlayerHand.class)));
+					broadcast "%event-hand%\""""));
 		Classes.registerClass(new EnumClassInfo<>(ItemAnimation.class, "itemanimation")
 			.user("item ?animations?")
 			.name("Item Animation")
 			.description("Represents the animation an item is playing while consuming.")
 			.examples("""
 				on item use:
-					broadcast "%event-animation%\"""")
-			.defaultExpression(new EventValueExpression<>(ItemAnimation.class)));
+					broadcast "%event-animation%\""""));
 		Classes.registerClass(new EnumClassInfo<>(InventoryType.class, "inventorytype")
 			.user("inventory ?types?")
 			.name("Inventory Type")
 			.description("The type of an inventory window (chest, anvil, etc.).")
-			.examples("open chest 3 row to player")
-			.defaultExpression(new EventValueExpression<>(InventoryType.class)));
+			.examples("open chest 3 row to player"));
 		Classes.registerClass(new EnumClassInfo<>(ClickType.class, "clicktype")
 			.user("click ?types?")
 			.name("Click Type")
 			.description("The type of click in an inventory click event.")
-			.examples("on inventory click:\n\tif event-clicktype is left click:")
-			.defaultExpression(new EventValueExpression<>(ClickType.class)));
+			.examples("on inventory click:\n\tif event-clicktype is left click:"));
 		Classes.registerClass(new EnumClassInfo<>(FrameType.class, "frametype")
 			.user("frame ?types?")
 			.name("Frame Type")
 			.description("The type of the frame for an advancement/notification.")
-			.examples("send task notification with title \"Quest Complete!\" and diamond as the icon to player")
-			.defaultExpression(new EventValueExpression<>(FrameType.class)));
+			.examples("send task notification with title \"Quest Complete!\" and diamond as the icon to player"));
 		Classes.registerClass(new ClassInfo<>(ComponentWrapper.class, "component")
 			.user("components?")
 			.name("Component")
@@ -846,8 +840,7 @@ public class MinestomClasses {
 			.user("resource ?pack ?status(es)?")
 			.name("Resource Pack Status")
 			.description("The status of a resource pack that was sent.")
-			.examples("if resource pack status is successfully loaded:")
-			.defaultExpression(new EventValueExpression<>(ResourcePackStatus.class)));
+			.examples("if resource pack status is successfully loaded:"));
 		Classes.registerClass(new ClassInfo<>(PlayerInventory.class, "playerinventory")
 			.user("player ?inventor(y|ies)")
 			.name("Player Inventory")
@@ -1013,7 +1006,10 @@ public class MinestomClasses {
 			.parser(new Parser<>() {
 				@Nullable
 				public EntityType parse(@NotNull String s, @NotNull ParseContext context) {
-					s = s.toLowerCase(Locale.ENGLISH).replace(' ', '_');
+					s = s.toLowerCase(Locale.ENGLISH).trim();
+					if (s.startsWith("a ")) s = s.substring(2).trim();
+					else if (s.startsWith("an ")) s = s.substring(3).trim();
+					s = s.replace(' ', '_');
 					s = Utils.isPlural(s).updated();
 					if (!s.contains("minecraft:")) s = "minecraft:" + s;
 					if (!Key.parseable(s)) return null;
@@ -1072,8 +1068,7 @@ public class MinestomClasses {
 			.user("equipment ?slots?")
 			.name("Equipment Slot")
 			.description("An equipment slot for an entity. Possible values: main_hand, off_hand, boots, leggings, chestplate, helmet.")
-			.examples("set helmet of player to diamond helmet")
-			.defaultExpression(new EventValueExpression<>(EquipmentSlot.class)));
+			.examples("set helmet of player to diamond helmet"));
 		Classes.registerClass(new ClassInfo<>(Sidebar.class, "scoreboard")
 			.user("score ?boards?")
 			.name("Scoreboard")
@@ -1129,14 +1124,12 @@ public class MinestomClasses {
 			.user("collision ?rules?")
 			.name("Collision Rule")
 			.description("Whether members of a team push each other. Possible values: always, never, push other teams, push own team.")
-			.examples("set collision rule of {_team} to never")
-			.defaultExpression(new EventValueExpression<>(TeamsPacket.CollisionRule.class)));
+			.examples("set collision rule of {_team} to never"));
 		Classes.registerClass(new EnumClassInfo<>(TeamsPacket.NameTagVisibility.class, "nametagvisibility")
 			.user("name ?tag ?visibilit(y|ies)")
 			.name("Name Tag Visibility")
 			.description("Who can see the name tags of a team. Possible values: always, never, hide for other teams, hide for own team.")
-			.examples("set name tag visibility of {_team} to hide for other teams")
-			.defaultExpression(new EventValueExpression<>(TeamsPacket.NameTagVisibility.class)));
+			.examples("set name tag visibility of {_team} to hide for other teams"));
 		Classes.registerClass(new ClassInfo<>(BossBar.class, "bossbar")
 			.user("boss ?bars?")
 			.name("Boss Bar")
@@ -1165,14 +1158,12 @@ public class MinestomClasses {
 			.user("boss ?bar ?colou?rs?")
 			.name("Boss Bar Color")
 			.description("The color of a boss bar. Possible values: pink bar, blue bar, red bar, green bar, yellow bar, purple bar, white bar.")
-			.examples("set color of {_bar} to red bar")
-			.defaultExpression(new EventValueExpression<>(BossBarColor.class)));
+			.examples("set color of {_bar} to red bar"));
 		Classes.registerClass(new EnumClassInfo<>(BossBar.Overlay.class, "bossbaroverlay")
 			.user("boss ?bar ?overlays?")
 			.name("Boss Bar Overlay")
 			.description("The notching of a boss bar. Possible values: progress, notched 6, notched 10, notched 12, notched 20.")
-			.examples("set overlay of {_bar} to notched 12")
-			.defaultExpression(new EventValueExpression<>(BossBar.Overlay.class)));
+			.examples("set overlay of {_bar} to notched 12"));
 		Classes.registerClass(new ClassInfo<>(DialogWrapper.class, "dialog")
 			.user("dialogs?")
 			.name("Dialog")
@@ -1814,8 +1805,7 @@ public class MinestomClasses {
 		Classes.registerClass(new EnumClassInfo<>(EntityActivity.class, "entityactivity")
 			.user("entity activit(y|ies)")
 			.name("Entity Activity")
-			.description("The activity state of an entity (in water, on ground, in air, etc.).")
-			.defaultExpression(new EventValueExpression<>(EntityActivity.class)));
+			.description("The activity state of an entity (in water, on ground, in air, etc.)."));
 		Classes.registerClass(new EnumClassInfo<>(MoonPhase.class, "moonphase")
 			.user("moon ?phases?")
 			.name("Moon Phase")
@@ -1886,8 +1876,7 @@ public class MinestomClasses {
 			.user("bed ?rule ?rules?")
 			.name("Bed Rule Rule")
 			.description("A sleep or spawn rule used when creating a bed rule.")
-			.examples("set {_rule} to new bed rule with sleep rule when dark and with spawn rule always")
-			.defaultExpression(new EventValueExpression<>(BedRule.Rule.class)));
+			.examples("set {_rule} to new bed rule with sleep rule when dark and with spawn rule always"));
 		Classes.registerClass(new ClassInfo<>(WorldBorder.class, "worldborder")
 			.user("world ?borders?")
 			.name("World Border")
@@ -2032,14 +2021,12 @@ public class MinestomClasses {
 			.user("sound ?categor(y|ies)")
 			.name("Sound Category")
 			.description("A sound category e.g. master")
-			.examples("play sound \"entity.player.levelup\" at player to all players")
-			.defaultExpression(new EventValueExpression<>(Sound.Source.class)));
+			.examples("play sound \"entity.player.levelup\" at player to all players"));
 		Classes.registerClass(new EnumClassInfo<>(AbstractDisplayMeta.BillboardConstraints.class, "billboardconstraint")
 			.user("bill ?board ?constraints?")
 			.name("Billboard Constraints")
 			.description("Billboard constraint e.g. FIXED")
-			.examples("set billboard render constraints of {_entity} to fixed")
-			.defaultExpression(new EventValueExpression<>(AbstractDisplayMeta.BillboardConstraints.class)));
+			.examples("set billboard render constraints of {_entity} to fixed"));
 		Classes.registerClass(new ClassInfo<>(Attribute.class, "attributetype")
 			.user("attribute ?types?")
 			.name("Attribute Type")
@@ -2210,82 +2197,70 @@ public class MinestomClasses {
 			.user("display ?contexts?")
 			.name("Item Display Context")
 			.description("The context in which an item display is rendered (e.g. GUI)")
-			.examples("set display context of {_entity} to head")
-			.defaultExpression(new EventValueExpression<>(ItemDisplayMeta.DisplayContext.class)));
+			.examples("set display context of {_entity} to head"));
 		Classes.registerClass(new EnumClassInfo<>(TextDisplayMeta.Alignment.class, "textalignment")
 			.user("textalignments?")
 			.name("Text Alignment")
 			.description("The text alignment of a text display (center, left, or right)")
-			.examples("set text alignment of {_entity} to center")
-			.defaultExpression(new EventValueExpression<>(TextDisplayMeta.Alignment.class)));
+			.examples("set text alignment of {_entity} to center"));
 		Classes.registerClass(new EnumClassInfo<>(EntityAnimation.class, "animation")
 			.user("animations?")
 			.name("Entity Animation")
 			.description("An animation that an entity can play (main hand swing, leave bed, etc.)")
-			.examples("play swing main arm animation on player")
-			.defaultExpression(new EventValueExpression<>(EntityAnimation.class)));
+			.examples("play swing main arm animation on player"));
 		Classes.registerClass(new EnumClassInfo<>(NBTUtils.TagType.class, "tagtype")
 			.user("tag ?types?")
 			.name("NBT Tag Type")
 			.description("The tag type of an nbt tag (e.g. int array)")
-			.examples("set {_tag} to string nbt tag \"CustomName\" of {_nbt}")
-			.defaultExpression(new EventValueExpression<>(NBTUtils.TagType.class)));
+			.examples("set {_tag} to string nbt tag \"CustomName\" of {_nbt}"));
 		Classes.registerClass(new EnumClassInfo<>(ServerListPingType.class, "pingtype")
 			.user("ping ?types?")
 			.name("Server List Ping Type")
 			.description("The ping type of a ServerListPing event")
-			.examples("on server list ping:\n\tif ping type is modern full:")
-			.defaultExpression(new EventValueExpression<>(ServerListPingType.class)));
+			.examples("on server list ping:\n\tif ping type is modern full:"));
 		Classes.registerClass(new EnumClassInfo<>(InputKey.class, "inputkey")
 			.user("input ?keys?")
 			.name("Input Key")
 			.description("Represents a movement input key that is pressed by a player.")
-			.examples("broadcast \"%current input keys of player%\"")
-			.defaultExpression(new EventValueExpression<>(InputKey.class)));
+			.examples("broadcast \"%current input keys of player%\""));
 		Classes.registerClass(new EnumClassInfo<>(ClientSettings.ParticleSetting.class, "particlesetting")
 			.user("particle ?settings?")
 			.name("Particle Setting")
 			.description("The setting the player has set for their particles.")
-			.examples("set particle setting of player to all")
-			.defaultExpression(new EventValueExpression<>(ClientSettings.ParticleSetting.class)));
+			.examples("set particle setting of player to all"));
 		Classes.registerClass(new EnumClassInfo<>(ParrotType.class, "parrottype")
 			.user("parrot ?types?")
 			.name("Parrot Type")
 			.description("The type of a parrot that can sit on a player's shoulder.")
-			.examples("set left shoulder parrot type of player to red parrot")
-			.defaultExpression(new EventValueExpression<>(ParrotType.class)));
+			.examples("set left shoulder parrot type of player to red parrot"));
 		Classes.registerClass(new EnumClassInfo<>(DimensionType.Skybox.class, "skybox")
 			.user("sky ?box(es)?")
 			.name("Dimension Skybox")
 			.description("The visual skybox of a dimension type.")
 			.examples("""
 				create dimension under "test:lobby" stored in {_d}:
-					skybox: end""")
-			.defaultExpression(new EventValueExpression<>(DimensionType.Skybox.class)));
+					skybox: end"""));
 		Classes.registerClass(new EnumClassInfo<>(DimensionType.CardinalLight.class, "cardinallight")
 			.user("cardinal ?lights?")
 			.name("Dimension Cardinal Light")
 			.description("The cardinal light of a dimension type.")
 			.examples("""
 				create dimension under "test:lobby" stored in {_d}:
-					cardinal light: nether""")
-			.defaultExpression(new EventValueExpression<>(DimensionType.CardinalLight.class)));
+					cardinal light: nether"""));
 		Classes.registerClass(new EnumClassInfo<>(Biome.TemperatureModifier.class, "temperaturemodifier")
 			.user("temperature ?modifiers?")
 			.name("Biome Temperature Modifier")
 			.description("The temperature modifier of a biome.")
 			.examples("""
 				create biome under "test:lobby" stored in {_b}:
-					temperature modifier: frozen""")
-			.defaultExpression(new EventValueExpression<>(Biome.TemperatureModifier.class)));
+					temperature modifier: frozen"""));
 		Classes.registerClass(new EnumClassInfo<>(BiomeEffects.GrassColorModifier.class, "grasscolormodifier")
 			.user("grass ?color ?modifiers?")
 			.name("Biome Grass Color Modifier")
 			.description("The grass color modifier of a biome.")
 			.examples("""
 				create biome under "test:lobby" stored in {_b}:
-					grass color modifier: dark forest""")
-			.defaultExpression(new EventValueExpression<>(BiomeEffects.GrassColorModifier.class)));
+					grass color modifier: dark forest"""));
 		Classes.registerClass(new ClassInfo<>(BufferedImage.class, "bufferedimage")
 			.user("buffered ?images?")
 			.name("Buffered Image")
@@ -2629,6 +2604,64 @@ public class MinestomClasses {
 				@Override
 				public @NotNull String toVariableNameString(@NotNull MinecraftTag o) {
 					return o.type().getName() + " tag " + o.key().asString();
+				}
+			}));
+		Classes.registerClass(new ClassInfo<>(DamageCause.class, "damagecause")
+			.user("damage ?(cause|type)s?")
+			.name("Damage Cause")
+			.description("The cause/type of damage in a damage or death event (e.g. fall, lava, drowning, void, player attack).")
+			.examples("if damage cause is fall:")
+			.defaultExpression(new EventValueExpression<>(DamageCause.class))
+			.parser(new Parser<>() {
+				@Override
+				public @Nullable DamageCause parse(@NotNull String s, @NotNull ParseContext context) {
+					return DamageCause.parse(s);
+				}
+
+				@Override
+				public boolean canParse(@NotNull ParseContext context) {
+					return true;
+				}
+
+				@Override
+				public @NotNull String toString(@NotNull DamageCause o, int flags) {
+					return o.getName();
+				}
+
+				@Override
+				public @NotNull String toVariableNameString(@NotNull DamageCause o) {
+					return o.getKey().key().asString();
+				}
+			})
+			.serializer(new Serializer<>() {
+				@Override
+				public @NotNull Fields serialize(@NotNull DamageCause o) {
+					Fields f = new Fields();
+					f.putObject("key", o.getKey().key().asString());
+					return f;
+				}
+
+				@Override
+				public void deserialize(@NotNull DamageCause o, @NotNull Fields f) {
+					assert false;
+				}
+
+				@Override
+				protected @NotNull DamageCause deserialize(@NotNull Fields f) throws StreamCorruptedException {
+					String key = f.getObject("key", String.class);
+					DamageCause parsed = key != null ? DamageCause.parse(key) : null;
+					if (parsed == null) throw new StreamCorruptedException("Unknown damage cause: " + key);
+					return parsed;
+				}
+
+				@Override
+				public boolean mustSyncDeserialization() {
+					return false;
+				}
+
+				@Override
+				protected boolean canBeInstantiated() {
+					return false;
 				}
 			}));
 

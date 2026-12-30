@@ -35,9 +35,41 @@ public class SimpleEvents {
 		Skript.registerEvent("Player Load", SimpleEvent.class, PlayerLoadedWrapper.class, "player load[ed]")
 			.description("Called when the client says it has finished loading into the world.")
 			.examples("on player load");
-		Skript.registerEvent("Player Command", SimpleEvent.class, PlayerCommandWrapper.class, "[player] [execute|run] command")
-			.description("Called when a player attempts to run a command.")
-			.examples("on command:");
+		Skript.registerEvent("Combust", SimpleEvent.class, EntitySetFireWrapper.class, "combust[ing]", "[entity] catch[ing] [on] fire")
+			.description("Called when an entity catches on fire.")
+			.examples("on combust:\n\tcancel event");
+		Skript.registerEvent("Extinguish", SimpleEvent.class, EntityFireExtinguishWrapper.class, "[entity] extinguish[ing]")
+			.description("Called when an entity is extinguished from fire.")
+			.examples("on extinguish:");
+		Skript.registerEvent("Item Merge", SimpleEvent.class, EntityItemMergeWrapper.class, "item merg(e|ing)")
+			.description("Called when two dropped item entities merge into one.")
+			.examples("on item merge:\n\tcancel event");
+		Skript.registerEvent("Potion Effect Add", SimpleEvent.class, EntityPotionAddWrapper.class,
+				"potion [effect] add[ed]", "[entity] gain[ing] [a] potion [effect]")
+			.description("Called when an entity receives a potion effect.")
+			.examples("on potion effect add:");
+		Skript.registerEvent("Potion Effect Remove", SimpleEvent.class, EntityPotionRemoveWrapper.class,
+				"potion [effect] remov(e|ed|al)", "[entity] los(e|ing) [a] potion [effect]")
+			.description("Called when a potion effect is removed from an entity.")
+			.examples("on potion effect remove:");
+		Skript.registerEvent("Chunk Load", SimpleEvent.class, InstanceChunkLoadWrapper.class, "chunk load[ing]")
+			.description("Called when a chunk is loaded in an instance.")
+			.examples("on chunk load:");
+		Skript.registerEvent("Chunk Unload", SimpleEvent.class, InstanceChunkUnloadWrapper.class, "chunk unload[ing]")
+			.description("Called when a chunk is unloaded from an instance.")
+			.examples("on chunk unload:");
+		Skript.registerEvent("Sign Change", SimpleEvent.class, PlayerEditSignWrapper.class, "sign (chang(e|ing)|edit[ing])")
+			.description("Called when a player finishes editing a sign.")
+			.examples("on sign change:");
+		Skript.registerEvent("Book Edit", SimpleEvent.class, EditBookWrapper.class, "book edit[ing]")
+			.description("Called when a player edits or signs a book.")
+			.examples("on book edit:");
+		Skript.registerEvent("Resource Pack Status", SimpleEvent.class, PlayerResourcePackStatusWrapper.class, "resource pack (response|status)")
+			.description("Called when a player sends a resource pack status response.")
+			.examples("on resource pack response:");
+		Skript.registerEvent("Bed Leave", SimpleEvent.class, PlayerLeaveBedWrapper.class, "(bed leave|leav(e|ing) [a] bed)")
+			.description("Called when a player leaves a bed.")
+			.examples("on bed leave:");
 		Skript.registerEvent("Tool/Held Slot Change", SimpleEvent.class, PlayerChangeHeldSlotWrapper.class, "[player['s]] (tool|item held|held item) chang(e|ing)")
 			.description("Called when a player changes their held item slot.")
 			.examples("""
