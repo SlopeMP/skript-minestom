@@ -5,6 +5,7 @@ import ch.njol.skript.SkriptAddon;
 import ch.njol.skript.SkriptConfig;
 import ch.njol.skript.events.EffectCommandEvent;
 import ch.njol.skript.events.PlayerMoveDerivedEvents;
+import ch.njol.skript.events.ServerStopEvent;
 import ch.njol.skript.events.UnknownCommandEvent;
 import ch.njol.skript.events.minestom.CustomConnectEvent;
 import ch.njol.skript.events.wrapper.EventWrapper;
@@ -18,11 +19,14 @@ import ch.njol.skript.log.RedirectingLogHandler;
 import ch.njol.skript.log.SkriptLogger;
 import ch.njol.skript.util.dialog.DialogCallbacks;
 import ch.njol.skript.variables.Variables;
+import com.github.hapily04.skriptminestom.ban.BanManager;
 import com.github.hapily04.skriptminestom.command.SkriptCommand;
 import com.github.hapily04.skriptminestom.command.StopCommand;
 import com.github.hapily04.skriptminestom.luckperms.LuckPermsLookup;
 import com.github.hapily04.skriptminestom.registration.MinestomClasses;
 import com.github.hapily04.skriptminestom.registration.MinestomFunctions;
+import com.github.hapily04.skriptminestom.util.ServerMetricsTracker;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.luckperms.api.LuckPerms;
@@ -60,6 +64,7 @@ public class SkriptMinestom {
 	 */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static void initSkript(EventNode<net.minestom.server.event.Event> node, Runnable integrations) throws URISyntaxException {
+		schedulerThread = Thread.currentThread();
 		Bukkit.setPrimaryThreadCheck(() -> {
 			Thread current = Thread.currentThread();
 			return current instanceof TickThread || current == schedulerThread;
@@ -69,6 +74,11 @@ public class SkriptMinestom {
 			tick.run();
 		}, TaskSchedule.tick(1), TaskSchedule.tick(1))); // tick on minestom's thread
 		Bukkit.getScheduler(); // initialize scheduler
+		File serverDir = Bukkit.getServer().getServerDirectory();
+		if (serverDir != null) {
+			java.nio.file.Path root = serverDir.toPath().getParent();
+			BanManager.init(root != null ? root : serverDir.toPath());
+		}
 
 		PluginManager pluginManager = Bukkit.getPluginManager();
 		File skriptFile = new File(Skript.class.getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -121,6 +131,7 @@ public class SkriptMinestom {
 		}
 		DialogCallbacks.listen(skriptEventNode);
 		PlayerMoveDerivedEvents.listen(skriptEventNode);
+		ServerMetricsTracker.listen(node);
 	}
 
 	public static void initEffectCommands(EventNode<net.minestom.server.event.Event> node) {
@@ -186,6 +197,11 @@ public class SkriptMinestom {
 	 * the event kicked them (in which case the caller should reject the connection).
 	 */
 	public static boolean fireConnectEvent(Player player) {
+		Component banMessage = BanManager.checkConnectionBan(player);
+		if (banMessage != null) {
+			player.kick(banMessage);
+			return false;
+		}
 		CustomConnectEvent connectEvent = new CustomConnectEvent(player);
 		EventDispatcher.call(connectEvent);
 		return !connectEvent.isKicked();
@@ -195,7 +211,9 @@ public class SkriptMinestom {
 	 * Runs the shutdown sequence for strictly the Skript plugin, and installed addons.
 	 */
 	public static void shutdown() {
+		schedulerThread = Thread.currentThread();
 		PluginManager pluginManager = Bukkit.getPluginManager();
+		pluginManager.callEvent(new ServerStopEvent());
 
 		Collection<SkriptAddon> addons = Skript.getAddons();
 		Plugin skript = pluginManager.getPlugin("Skript");

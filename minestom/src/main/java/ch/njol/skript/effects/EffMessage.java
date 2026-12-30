@@ -17,6 +17,7 @@ import ch.njol.util.coll.CollectionUtils;
 import net.kyori.adventure.text.Component;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.CommandSender;
+import net.minestom.server.instance.Instance;
 import org.bukkit.event.Event;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -42,13 +43,15 @@ import java.util.List;
 public class EffMessage extends Effect {
 
 	static {
-		Skript.registerEffect(EffMessage.class, "(message|send [message[s]]) %objects% [to %senders%]",
-			"broadcast %objects%");
+		Skript.registerEffect(EffMessage.class,
+			"(message|send [message[s]]) %objects% [to %senders%]",
+			"broadcast %objects% [(to|in) [(world|instance)[s]] %-instances%]");
 	}
 
 	private Expression<?>[] messages;
 	private Expression<?> messageExpr;
 	private Expression<CommandSender> recipients;
+	private @Nullable Expression<Instance> broadcastInstances;
 	private int pattern;
 
 	@SuppressWarnings({"unchecked", "null"})
@@ -59,6 +62,7 @@ public class EffMessage extends Effect {
 		messages = messageExpr instanceof ExpressionList ?
 			((ExpressionList<?>) messageExpr).getExpressions() : new Expression[] {messageExpr};
 		if (matchedPattern == 0) recipients = (Expression<CommandSender>) exprs[1];
+		else broadcastInstances = (Expression<Instance>) exprs[1];
 		pattern = matchedPattern;
 		return LiteralUtils.canInitSafely(messageExpr);
 	}
@@ -67,7 +71,13 @@ public class EffMessage extends Effect {
 	protected void execute(Event e) {
 		CommandSender[] commandSenders;
 		if (pattern == 0) commandSenders = recipients.getArray(e);
-		else {
+		else if (broadcastInstances != null) {
+			List<CommandSender> senders = new ArrayList<>();
+			for (Instance inst : broadcastInstances.getArray(e)) {
+				senders.addAll(inst.getPlayers());
+			}
+			commandSenders = senders.toArray(new CommandSender[0]);
+		} else {
 			List<CommandSender> senders = new ArrayList<>();
 			senders.add(MinecraftServer.getCommandManager().getConsoleSender());
 			senders.addAll(MinecraftServer.getConnectionManager().getOnlinePlayers());

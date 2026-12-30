@@ -9,15 +9,16 @@ import ch.njol.skript.lang.SkriptParser;
 import ch.njol.util.Kleenean;
 import net.minestom.server.instance.block.Block;
 
-@Name("Is Solid / Liquid / Air")
-@Description("Checks whether a block is solid, liquid, or air.")
+@Name("Is Solid / Liquid / Air / Occluding / Transparent / Passable")
+@Description("Checks whether a block is solid, liquid, air, occluding, transparent, or passable.")
 @Examples("""
 	if block below player is solid:
-	if event-block is liquid:""")
+	if event-block is liquid:
+	if block at player is passable:""")
 public class CondIsBlockState extends PropertyCondition<Block> {
 
 	static {
-		register(CondIsBlockState.class, "(1:solid|2:liquid|3:air)", "blocks");
+		register(CondIsBlockState.class, "(1:solid|2:liquid|3:air|4:occluding|5:transparent|6:passable)", "blocks");
 	}
 
 	private int mark;
@@ -33,7 +34,10 @@ public class CondIsBlockState extends PropertyCondition<Block> {
 		return switch (mark) {
 			case 1 -> block.solid();
 			case 2 -> block.liquid();
-			default -> block.air();
+			case 3 -> block.air();
+			case 4 -> block.occludes();
+			case 5 -> !block.occludes();
+			default -> block.collisionShape().relativeStart().equals(block.collisionShape().relativeEnd());
 		};
 	}
 
@@ -42,7 +46,10 @@ public class CondIsBlockState extends PropertyCondition<Block> {
 		return switch (mark) {
 			case 1 -> "solid";
 			case 2 -> "liquid";
-			default -> "air";
+			case 3 -> "air";
+			case 4 -> "occluding";
+			case 5 -> "transparent";
+			default -> "passable";
 		};
 	}
 

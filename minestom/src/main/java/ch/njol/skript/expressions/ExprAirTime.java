@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 public class ExprAirTime extends SimplePropertyExpression<Entity, Timespan> {
 
 	static {
-		register(ExprAirTime.class, Timespan.class, "air time", "entities");
+		register(ExprAirTime.class, Timespan.class, "(air time|(remaining|current) air)", "entities");
 	}
 
 	@Override

@@ -70,6 +70,48 @@ public class SimpleEvents {
 		Skript.registerEvent("Bed Leave", SimpleEvent.class, PlayerLeaveBedWrapper.class, "(bed leave|leav(e|ing) [a] bed)")
 			.description("Called when a player leaves a bed.")
 			.examples("on bed leave:");
+		Skript.registerEvent("Inventory Item Change", SimpleEvent.class, InventoryItemChangeWrapper.class, "inventory item chang(e|ing)")
+			.description("Called when an item inside an inventory slot changes.")
+			.examples("on inventory item change:");
+		Skript.registerEvent("Creative Inventory Action", SimpleEvent.class, CreativeInventoryActionWrapper.class, "creative inventory [action]")
+			.description("Called when a player modifies their inventory in creative mode.")
+			.examples("on creative inventory action:");
+		Skript.registerEvent("Experience Pickup", SimpleEvent.class, PickupExperienceWrapper.class, "(xp|experience) (pick[ ]up|picking up)")
+			.description("Called when a player picks up an experience orb.")
+			.examples("on xp pickup:");
+		Skript.registerEvent("Block Update / Physics", SimpleEvent.class, InstanceBlockUpdateWrapper.class, "block (update|physics)")
+			.description("Called when a block updates in an instance.")
+			.examples("on block physics:");
+		Skript.registerEvent("Cancel Digging", SimpleEvent.class, PlayerCancelDiggingWrapper.class, "[player] cancel digging")
+			.description("Called when a player cancels digging a block.")
+			.examples("on cancel digging:");
+		Skript.registerEvent("Anvil Input / Rename", SimpleEvent.class, PlayerAnvilInputWrapper.class, "anvil (input|renam(e|ing))")
+			.description("Called when a player types a name into an anvil.")
+			.examples("on anvil rename:");
+		Skript.registerEvent("Client Settings Change", SimpleEvent.class, PlayerSettingsChangeWrapper.class, "[player] [client] settings chang(e|ing)")
+			.description("Called when a player updates their client settings (locale, view distance, etc.).")
+			.examples("on client settings change:");
+		Skript.registerEvent("Plugin Message", SimpleEvent.class, PlayerPluginMessageWrapper.class, "[player] plugin message")
+			.description("Called when a player sends a custom plugin channel message.")
+			.examples("on plugin message:");
+		Skript.registerEvent("Player Transfer", SimpleEvent.class, OutgoingTransferWrapper.class, "[player] [outgoing] transfer")
+			.description("Called when a player is being transferred to another server.")
+			.examples("on player transfer:");
+		Skript.registerEvent("World / Instance Load", SimpleEvent.class, InstanceRegisterWrapper.class, "(world|instance) load[ing]")
+			.description("Called when a world/instance is registered on the server.")
+			.examples("on world load:");
+		Skript.registerEvent("World / Instance Unload", SimpleEvent.class, InstanceUnregisterWrapper.class, "(world|instance) unload[ing]")
+			.description("Called when a world/instance is unregistered from the server.")
+			.examples("on world unload:");
+		Skript.registerEvent("Entity Add To World", SimpleEvent.class, AddEntityToInstanceWrapper.class, "entity add[ed] to (world|instance)")
+			.description("Called when an entity is added to a world/instance.")
+			.examples("on entity add to world:");
+		Skript.registerEvent("Entity Remove From World", SimpleEvent.class, RemoveEntityFromInstanceWrapper.class, "entity remov(e|ed) from (world|instance)")
+			.description("Called when an entity is removed from a world/instance.")
+			.examples("on entity remove from world:");
+		Skript.registerEvent("Server Stop", SimpleEvent.class, ServerStopEvent.class, "server (stop[ping]|shut[ ]down)")
+			.description("Called when the server is shutting down.")
+			.examples("on server stop:");
 		Skript.registerEvent("Tool/Held Slot Change", SimpleEvent.class, PlayerChangeHeldSlotWrapper.class, "[player['s]] (tool|item held|held item) chang(e|ing)")
 			.description("Called when a player changes their held item slot.")
 			.examples("""
